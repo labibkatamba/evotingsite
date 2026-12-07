@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light Academy Student Elections (Demo)</title>
+<meta name="theme-color" content="#EBD9C4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --paper: #fbf6f0;
+    --sand: #ebd9c4;
+    --camel: #c8a47e;
+    --camel-soft: #f1e4d3;
+    --line: #e4d3bf;
+    --mocha: #3b2a1e;
+    --bark: #8a5f38;
+    --bark-dark: #6f4a2a;
+    --muted: #6b5646;
+    --alert: #a4442f;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--mocha);
+    background: var(--white);
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: Fraunces, Georgia, "Times New Roman", serif;
+    line-height: 1.2;
+    margin: 0;
+  }
+  [hidden] { display: none !important; }
+
+  /* ---------- Page chrome ---------- */
+  .demo-bar {
+    background: var(--mocha);
+    color: #f6ebdd;
+    text-align: center;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  }
+  .brand {
+    background: var(--sand);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .monogram {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--bark);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 700;
+    font-size: 1.125rem;
+  }
+  .brand h1 { font-size: 1.375rem; font-weight: 700; }
+  .brand p { margin: 0; font-size: 0.9375rem; color: var(--muted); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bark);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.8rem 1.6rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--bark-dark); }
+  .btn:focus-visible, .link-btn:focus-visible, input[type="text"]:focus-visible {
+    outline: 3px solid var(--mocha);
+    outline-offset: 3px;
+  }
+  .btn.secondary {
+    background: var(--white);
+    color: var(--bark-dark);
+    box-shadow: inset 0 0 0 2px var(--camel);
+  }
+  .btn.secondary:hover { background: var(--camel-soft); }
+  .btn.is-locked {
+    background: var(--camel-soft);
+    color: var(--muted);
+    cursor: default;
+  }
+  .link-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--bark-dark);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* ---------- Login ---------- */
+  .card {
+    max-width: 440px;
+    margin: 2.5rem auto;
+    padding: 2rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(111, 74, 42, 0.1);
+  }
+  .card h2 { font-size: 1.625rem; margin-bottom: 0.5rem; }
+  .card p { margin: 0 0 1.25rem; color: var(--muted); }
+  label.field-label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+  input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-size: 1.5rem;
+    letter-spacing: 0.25em;
+    text-align: center;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--camel);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--mocha);
+  }
+  .hint { font-size: 0.9375rem; margin: 0.6rem 0 1.25rem; color: var(--muted); }
+  .error { color: var(--alert); font-weight: 600; margin: 0 0 1rem; min-height: 1.5em; }
+  .card .btn { width: 100%; }
+
+  /* ---------- Ballot ---------- */
+  .intro { padding: 1.75rem 0 0.5rem; }
+  .intro h2 { font-size: 1.75rem; margin-bottom: 0.4rem; }
+  .intro p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+  .post { padding: 1.5rem 0 1.75rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  .post:first-of-type { border-top: 0; }
+  .post:focus { outline: none; }
+  .post h2 { font-size: 1.375rem; margin-bottom: 0.9rem; }
+  .post-note { margin: -0.4rem 0 0.9rem; color: var(--alert); font-weight: 600; }
+  .post.missing .cand-card { border-color: var(--alert); }
+
+  .cands {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0.875rem;
+  }
+  .cand { position: relative; display: block; }
+  .cand input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .cand-card {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    padding: 1.25rem 0.75rem 1.1rem;
+    background: var(--white);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--bark-dark);
+    background: var(--camel-soft);
+    border: 2px solid var(--camel);
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .tone1 .avatar { background: #e8d3b8; }
+  .tone2 .avatar { background: #ddbf9c; }
+  .cand-name { font-weight: 600; line-height: 1.3; }
+  .tick {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--bark-dark);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  @media (hover: hover) {
+    .cand-card:hover { border-color: var(--camel); background: var(--paper); }
+  }
+  .cand input:checked + .cand-card {
+    background: var(--bark);
+    border-color: var(--bark-dark);
+    color: #fff;
+  }
+  .cand input:checked + .cand-card .avatar {
+    background: #fff;
+    border-color: #fff;
+    color: var(--bark-dark);
+  }
+  .cand input:checked + .cand-card .tick { opacity: 1; transform: none; }
+  .cand input:focus-visible + .cand-card {
+    outline: 3px solid var(--mocha);
+    outline-offset: 3px;
+  }
+
+  /* Sticky progress bar */
+  .bar {
+    position: sticky;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 18px rgba(111, 74, 42, 0.08);
+    padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .bar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .progress { flex: 1; min-width: 0; }
+  .progress-text { font-weight: 600; font-size: 0.9375rem; margin-bottom: 0.35rem; }
+  .track { height: 8px; background: var(--camel-soft); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--bark); border-radius: 999px; transition: width 0.25s; }
+
+  /* ---------- Review and done ---------- */
+  .panel { max-width: 640px; margin: 2rem auto; padding: 0 1.25rem; }
+  .panel h2 { font-size: 1.75rem; margin-bottom: 0.4rem; }
+  .panel > p { color: var(--muted); margin: 0 0 1.25rem; }
+  .review-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .review-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    background: var(--white);
+  }
+  .review-list li:nth-child(even) { background: var(--paper); }
+  .r-post { color: var(--muted); }
+  .r-name { font-weight: 700; text-align: right; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .done { text-align: center; max-width: 520px; margin: 3rem auto; padding: 0 1.25rem; }
+  .done .badge {
+    width: 84px; height: 84px; margin: 0 auto 1.25rem;
+    border-radius: 50%; background: var(--bark); color: #fff;
+    display: grid; place-items: center;
+  }
+  .done h2 { font-size: 1.75rem; margin-bottom: 0.6rem; }
+  .done p { color: var(--muted); margin: 0 0 1.5rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.875rem; padding: 1.5rem 1.25rem 2rem; }
+
+  /* ---------- Screen sizes ---------- */
+  @media (min-width: 1200px) {
+    .cands { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .avatar { width: 84px; height: 84px; font-size: 1.65rem; }
+  }
+  @media (max-width: 900px) {
+    .cands { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .intro h2 { font-size: 1.5rem; }
+  }
+  @media (max-width: 600px) {
+    .brand h1 { font-size: 1.125rem; }
+    .monogram { width: 42px; height: 42px; font-size: 1rem; }
+    .card { margin: 1.25rem 1rem; padding: 1.5rem 1.25rem; }
+    .wrap, .bar-inner, .brand-inner { padding-left: 1rem; padding-right: 1rem; }
+    .cands { grid-template-columns: repeat(2, 1fr); gap: 0.625rem; }
+    .cand-card { padding: 1rem 0.5rem 0.9rem; }
+    .avatar { width: 64px; height: 64px; font-size: 1.25rem; }
+    .cand-name { font-size: 0.9375rem; }
+    .post h2 { font-size: 1.25rem; }
+    .bar-inner { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+    .bar .btn { width: 100%; }
+    .actions .btn { width: 100%; }
+    .review-list li { flex-direction: column; gap: 0.1rem; }
+    .r-name { text-align: left; }
+  }
+  @media (max-width: 340px) {
+    .cands { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">Demo version. Nothing you choose here is saved or counted.</div>
+
+<header class="brand">
+  <div class="brand-inner">
+    <div class="monogram" aria-hidden="true">LA</div>
+    <div>
+      <h1>Light Academy</h1>
+      <p>Student elections</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Login -->
+  <section id="screen-login" aria-labelledby="login-title">
+    <div class="card">
+      <h2 id="login-title">Enter your voter ID</h2>
+      <p>Type the 7-digit number on your voting slip.</p>
+      <form id="login-form" novalidate>
+        <label class="field-label" for="voter-id">Voter ID</label>
+        <input id="voter-id" type="text" inputmode="numeric" autocomplete="off"
+               maxlength="7" placeholder="0000000" aria-describedby="login-error">
+        <p class="hint">For this demo, any 7 digits work.
+          <button type="button" class="link-btn" id="fill-demo">Fill in a demo ID</button></p>
+        <p class="error" id="login-error" role="alert"></p>
+        <button class="btn" type="submit">Start voting</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Ballot -->
+  <section id="screen-ballot" hidden>
+    <div class="wrap">
+      <div class="intro">
+        <h2>Choose your leaders</h2>
+        <p id="intro-text"></p>
+      </div>
+      <div id="posts"></div>
+    </div>
+    <div class="bar">
+      <div class="bar-inner">
+        <div class="progress">
+          <div class="progress-text" id="count" aria-live="polite"></div>
+          <div class="track"><div class="fill" id="fill"></div></div>
+        </div>
+        <button class="btn is-locked" id="review-btn" type="button" aria-disabled="true">
+          Choose all posts to continue
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Review -->
+  <section id="screen-review" class="panel" hidden>
+    <h2>Check your choices</h2>
+    <p>You cannot change your votes after you confirm.</p>
+    <ul class="review-list" id="review-list"></ul>
+    <div class="actions">
+      <button class="btn secondary" id="back-btn" type="button">Go back and change</button>
+      <button class="btn" id="confirm-btn" type="button">Confirm and submit</button>
+    </div>
+  </section>
+
+  <!-- 4. Done -->
+  <section id="screen-done" class="done" hidden>
+    <div class="badge" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h2>Your vote has been recorded</h2>
+    <p>In the real election, this ID can never be used again, and nobody can see who you voted for. The screen then returns to the start for the next student.</p>
+    <button class="btn" id="again-btn" type="button">Try the demo again</button>
+  </section>
+</main>
+
+<footer>All names in this demo are made up.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var POSTS = [
+    { name: "Head Boy", c: ["Daniel Mukasa", "Joseph Opio", "Samuel Kato", "Brian Ssemakula"] },
+    { name: "Head Girl", c: ["Grace Nakato", "Esther Namutebi", "Mercy Akello", "Faith Nabirye"] },
+    { name: "Head Prefect", c: ["Peter Lutaaya", "Ruth Atim", "Isaac Wasswa"] },
+    { name: "Health Prefect", c: ["Sarah Nansubuga", "David Okello", "Patience Auma"] },
+    { name: "Information Prefect", c: ["Timothy Byaruhanga", "Joan Namukasa", "Allan Mugisha"] },
+    { name: "Language Prefect", c: ["Rebecca Nalwoga", "Moses Ocen", "Judith Kyomuhendo"] },
+    { name: "Games Prefect", c: ["Emmanuel Tumusiime", "Hellen Achieng", "Collins Mwesigwa", "Doreen Nabukenya"] },
+    { name: "Discipline Prefect", c: ["Andrew Kiiza", "Lydia Nambi", "Martin Ouma"] },
+    { name: "Library Prefect", c: ["Irene Namatovu", "Joshua Ssebunya", "Naomi Adong"] },
+    { name: "Entertainment Prefect", c: ["Kevin Mubiru", "Shamim Nakalema", "Ivan Ojok"] }
+  ];
+
+  var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var SCREENS = ["login", "ballot", "review", "done"];
+  var choices = {};
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show(name) {
+    SCREENS.forEach(function (s) { $("screen-" + s).hidden = (s !== name); });
+    window.scrollTo(0, 0);
+  }
+
+  function initials(name) {
+    return name.split(" ").map(function (w) { return w.charAt(0); }).slice(0, 2).join("");
+  }
+
+  function count() { return Object.keys(choices).length; }
+
+  function update() {
+    var n = count(), total = POSTS.length, complete = (n === total);
+    $("count").textContent = n + " of " + total + " posts chosen";
+    $("fill").style.width = (n / total * 100) + "%";
+    var btn = $("review-btn");
+    btn.textContent = complete ? "Review my votes" : "Choose all posts to continue";
+    btn.classList.toggle("is-locked", !complete);
+    btn.setAttribute("aria-disabled", complete ? "false" : "true");
+  }
+
+  function buildBallot() {
+    var host = $("posts");
+    host.innerHTML = "";
+    $("intro-text").textContent =
+      "Pick one candidate in each of the " + POSTS.length +
+      " posts. Voting is compulsory, so every post must have a choice before you can submit.";
+
+    POSTS.forEach(function (post, i) {
+      var sec = document.createElement("section");
+      sec.className = "post";
+      sec.id = "post-" + i;
+      sec.tabIndex = -1;
+      sec.setAttribute("aria-labelledby", "post-title-" + i);
+
+      var h = document.createElement("h2");
+      h.id = "post-title-" + i;
+      h.textContent = post.name;
+
+      var note = document.createElement("p");
+      note.className = "post-note";
+      note.textContent = "Choose one candidate for this post.";
+      note.hidden = true;
+
+      var grid = document.createElement("div");
+      grid.className = "cands";
+      grid.setAttribute("role", "radiogroup");
+      grid.setAttribute("aria-labelledby", h.id);
+
+      post.c.forEach(function (name, j) {
+        var label = document.createElement("label");
+        label.className = "cand tone" + ((i + j) % 3);
+
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "post-" + i;
+        input.value = j;
+        input.addEventListener("change", function () {
+          choices[i] = j;
+          sec.classList.remove("missing");
+          note.hidden = true;
+          update();
+        });
+
+        var card = document.createElement("span");
+        card.className = "cand-card";
+
+        var av = document.createElement("span");
+        av.className = "avatar";
+        av.setAttribute("aria-hidden", "true");
+        av.textContent = initials(name);
+
+        var nm = document.createElement("span");
+        nm.className = "cand-name";
+        nm.textContent = name;
+
+        var tick = document.createElement("span");
+        tick.className = "tick";
+        tick.setAttribute("aria-hidden", "true");
+        tick.innerHTML = TICK;
+
+        card.appendChild(tick);
+        card.appendChild(av);
+        card.appendChild(nm);
+        label.appendChild(input);
+        label.appendChild(card);
+        grid.appendChild(label);
+      });
+
+      sec.appendChild(h);
+      sec.appendChild(note);
+      sec.appendChild(grid);
+      host.appendChild(sec);
+    });
+    update();
+  }
+
+  function jumpToMissing() {
+    var first = -1;
+    POSTS.forEach(function (_, i) {
+      if (choices[i] === undefined) {
+        var sec = $("post-" + i);
+        sec.classList.add("missing");
+        sec.querySelector(".post-note").hidden = false;
+        if (first < 0) first = i;
+      }
+    });
+    if (first >= 0) {
+      var target = $("post-" + first);
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function buildReview() {
+    var list = $("review-list");
+    list.innerHTML = "";
+    POSTS.forEach(function (post, i) {
+      var li = document.createElement("li");
+      var a = document.createElement("span");
+      a.className = "r-post";
+      a.textContent = post.name;
+      var b = document.createElement("span");
+      b.className = "r-name";
+      b.textContent = post.c[choices[i]];
+      li.appendChild(a);
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+
+  function reset() {
+    choices = {};
+    $("voter-id").value = "";
+    $("login-error").textContent = "";
+    buildBallot();
+    show("login");
+  }
+
+  // Login
+  $("voter-id").addEventListener("input", function (e) {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 7);
+  });
+  $("fill-demo").addEventListener("click", function () {
+    $("voter-id").value = "1234567";
+    $("login-error").textContent = "";
+    $("voter-id").focus();
+  });
+  $("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!/^\d{7}$/.test($("voter-id").value)) {
+      $("login-error").textContent = "Enter all 7 digits of your voter ID.";
+      return;
+    }
+    $("login-error").textContent = "";
+    show("ballot");
+  });
+
+  // Ballot
+  $("review-btn").addEventListener("click", function () {
+    if (count() < POSTS.length) { jumpToMissing(); return; }
+    buildReview();
+    show("review");
+  });
+
+  // Review and done
+  $("back-btn").addEventListener("click", function () { show("ballot"); });
+  $("confirm-btn").addEventListener("click", function () { show("done"); });
+  $("again-btn").addEventListener("click", reset);
+
+  buildBallot();
+})();
+</script>
+</body>
+</html>
